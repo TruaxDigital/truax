@@ -11,8 +11,9 @@ export const NDA_CONFIG = {
   truaxSignerName: "Aaron Truax",
   truaxSignerTitle: "CEO",
 
-  // Clause 8 terms, carried over from the 2022 agreement.
-  governingLawState: "Colorado",
+  // Clause 8 terms. Governing law is Wyoming, where Truax Marketing LLC is
+  // registered (the 2022 agreement said Colorado). Survival term is unchanged.
+  governingLawState: "Wyoming",
   survivalYears: 3,
 
   // Dates on the agreement print in this timezone.
