@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Mrs_Saint_Delafield } from "next/font/google";
 import { track } from "@vercel/analytics";
 import { AlertCircle, CheckCircle, Download, Loader2, PenLine, Type } from "lucide-react";
@@ -56,6 +56,25 @@ export function NdaSigning() {
   useEffect(() => {
     setStatus((current) => (current === "error" ? "idle" : current));
   }, [name, company, title, email, mode, drawnSignature, typedSignature, consent]);
+
+  // On phones the form sits below the full agreement. Track when the form is
+  // still below the screen so a "Sign" bar can offer a one-tap jump to it.
+  const panelRef = useRef<HTMLElement>(null);
+  const [formBelowScreen, setFormBelowScreen] = useState(false);
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setFormBelowScreen(!entry.isIntersecting && entry.boundingClientRect.top > 0);
+    });
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, []);
+
+  function jumpToForm() {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    panelRef.current?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  }
 
   const counterparty = company.trim() || name.trim();
   const agreement = useMemo(
@@ -205,6 +224,7 @@ export function NdaSigning() {
       {/* Signing panel */}
       {/* On desktop the panel stays in view and scrolls on its own if the screen is short. */}
       <aside
+        ref={panelRef}
         id="sign"
         className="scroll-mt-28 lg:sticky lg:top-28 lg:max-h-[calc(100vh-8.5rem)] lg:overflow-y-auto lg:rounded-2xl"
       >
@@ -412,6 +432,24 @@ export function NdaSigning() {
           </form>
         )}
       </aside>
+
+      {/* Phones only: a bar pinned to the bottom of the screen while the form is still below. */}
+      <div
+        className={`fixed inset-x-0 bottom-0 z-40 border-t border-[#262466] bg-[#0a0a12]/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur transition-transform duration-200 lg:hidden ${
+          formBelowScreen ? "translate-y-0" : "pointer-events-none translate-y-full"
+        }`}
+        aria-hidden={!formBelowScreen}
+      >
+        <Button
+          type="button"
+          onClick={jumpToForm}
+          tabIndex={formBelowScreen ? 0 : -1}
+          className="h-12 w-full bg-[#27AAE1] text-[#0a0a12] font-semibold hover:bg-[#27AAE1]/90"
+        >
+          <PenLine className="mr-2 size-4" aria-hidden="true" />
+          Sign this agreement
+        </Button>
+      </div>
     </div>
   );
 }

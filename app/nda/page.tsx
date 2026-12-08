@@ -39,14 +39,6 @@ export default function NdaPage() {
               </li>
             ))}
           </ol>
-
-          {/* On phones the form sits below the full agreement, so offer a shortcut. */}
-          <a
-            href="#sign"
-            className="mt-6 inline-flex items-center text-sm font-medium text-[#27AAE1] underline underline-offset-4 hover:text-white lg:hidden"
-          >
-            Already read it? Skip to the signature form
-          </a>
         </div>
       </section>
 
