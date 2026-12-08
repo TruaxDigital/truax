@@ -4,7 +4,7 @@ import { getLeads } from "@/lib/db"
 import { logout } from "@/app/admin/actions"
 import { LeadsTable } from "@/components/admin/leads-table"
 import { Button } from "@/components/ui/button"
-import { Download, LogOut, Inbox, Mail, MailX } from "lucide-react"
+import { Download, FileSignature, LogOut, Inbox, Mail, MailX } from "lucide-react"
 
 export const dynamic = "force-dynamic"
 
@@ -39,6 +39,12 @@ export default async function LeadsPage() {
             </p>
           </div>
           <div className="flex items-center gap-2">
+            <Button asChild variant="ghost">
+              <a href="/admin/ndas">
+                <FileSignature className="mr-2 size-4" />
+                Signed NDAs
+              </a>
+            </Button>
             <Button asChild variant="outline">
               <a href="/admin/leads/export" download>
                 <Download className="mr-2 size-4" />
