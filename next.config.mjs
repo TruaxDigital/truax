@@ -6,6 +6,11 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  // The NDA PDF generator reads fonts, the logo, and the signature from disk.
+  // Ship those files with the serverless function.
+  outputFileTracingIncludes: {
+    '/api/nda': ['./lib/nda/assets/**/*'],
+  },
   async redirects() {
     return [
       // Send www to the bare domain so Google sees one version of every page
